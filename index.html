@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM — CSS Position</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:#faf8f5;
+  color:#1a1814;
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+}
+
+/* ── HEADER ── */
+.site-header{
+  text-align:center;
+  padding:48px 24px 32px;
+  border-bottom:1px solid #e8e4de;
+  margin-bottom:48px;
+}
+.header-eyebrow{
+  font-family:'DM Mono',monospace;
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:#a09a90;margin-bottom:16px;
+}
+.header-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(38px,7vw,62px);
+  font-weight:700;line-height:1;
+  letter-spacing:-.01em;margin-bottom:12px;
+  color:#1a1814;
+}
+.header-title em{
+  font-style:italic;color:#5c6bc0;
+}
+.header-sub{
+  font-size:14px;color:#9a9488;letter-spacing:.03em;
+}
+
+/* ── SCREENS ── */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ════════════════
+   SCREEN 1 — ACCUEIL
+════════════════ */
+#screen-welcome{
+  max-width:480px;margin:0 auto;
+  padding:0 24px 80px;
+  animation:fadeUp .5s ease both;
+}
+.form-card{
+  background:#fff;
+  border:1px solid #e8e4de;
+  border-radius:16px;
+  padding:32px;
+  box-shadow:0 2px 20px rgba(0,0,0,0.04);
+}
+.form-card-title{
+  font-family:'Playfair Display',serif;
+  font-size:20px;margin-bottom:6px;color:#1a1814;
+}
+.form-card-sub{
+  font-size:13px;color:#a09a90;margin-bottom:28px;line-height:1.5;
+}
+.field{margin-bottom:18px}
+.field label{
+  display:block;
+  font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:#a09a90;margin-bottom:7px;
+}
+.field input{
+  width:100%;
+  background:#faf8f5;
+  border:1px solid #ddd9d2;
+  border-radius:10px;
+  padding:12px 14px;
+  font-size:14px;font-family:'DM Sans',sans-serif;
+  color:#1a1814;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.field input:focus{
+  border-color:#5c6bc0;
+  box-shadow:0 0 0 3px rgba(92,107,192,.1);
+  background:#fff;
+}
+.field input::placeholder{color:#c5bfb5}
+.btn-start{
+  width:100%;margin-top:4px;
+  background:#1a1814;color:#faf8f5;
+  border:none;border-radius:10px;
+  padding:14px;font-size:14px;font-weight:500;
+  font-family:'DM Sans',sans-serif;
+  cursor:pointer;letter-spacing:.02em;
+  transition:background .2s,transform .1s;
+}
+.btn-start:hover{background:#2e2a24;transform:translateY(-1px)}
+.btn-start:active{transform:translateY(0)}
+.form-error{
+  font-family:'DM Mono',monospace;
+  font-size:11px;color:#c0392b;
+  margin-top:10px;text-align:center;display:none;
+}
+
+/* ════════════════
+   SCREEN 2 — QCM
+════════════════ */
+#screen-quiz{
+  max-width:640px;margin:0 auto;
+  padding:0 24px 80px;
+}
+
+/* Progress */
+.progress-wrap{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  margin-bottom:32px;
+  font-family:'DM Mono',monospace;
+  font-size:12px;color:#a09a90;
+}
+.progress-track{
+  flex:1;mx:16px;height:2px;
+  background:#e8e4de;border-radius:1px;
+  margin:0 16px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;background:#5c6bc0;
+  border-radius:1px;
+  transition:width .4s cubic-bezier(.4,0,.2,1);
+  width:0%;
+}
+
+/* Card */
+.q-card{
+  background:#fff;
+  border:1px solid #e8e4de;
+  border-radius:16px;padding:36px;
+  box-shadow:0 2px 20px rgba(0,0,0,0.04);
+  animation:fadeUp .35s ease both;
+}
+.q-meta{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;
+}
+.q-num{
+  font-family:'DM Mono',monospace;
+  font-size:11px;color:#a09a90;letter-spacing:.08em;
+}
+.q-tag{
+  font-family:'DM Mono',monospace;font-size:10px;
+  padding:3px 10px;border-radius:20px;
+  background:#f0eeeb;color:#7a7468;border:1px solid #e0dbd4;
+}
+.q-text{
+  font-size:17px;font-weight:500;line-height:1.5;
+  margin-bottom:24px;color:#1a1814;
+  letter-spacing:-.01em;
+}
+.q-text code{
+  font-family:'DM Mono',monospace;font-size:14px;
+  background:#f4f2ef;padding:1px 6px;border-radius:4px;color:#333;
+}
+
+/* Code block */
+.q-code{
+  background:#f4f2ef;border:1px solid #e0dbd4;
+  border-radius:10px;padding:16px 18px;
+  font-family:'DM Mono',monospace;font-size:13px;
+  line-height:1.75;color:#333;
+  margin-bottom:24px;overflow-x:auto;
+}
+.q-code .kw{color:#7c4dff}
+.q-code .prop{color:#0277bd}
+.q-code .val{color:#2e7d32}
+.q-code .cm{color:#a09a90;font-style:italic}
+
+/* Options */
+.options{display:flex;flex-direction:column;gap:9px}
+.opt{
+  background:#faf8f5;
+  border:1.5px solid #e0dbd4;
+  border-radius:10px;padding:13px 16px;
+  font-size:14px;cursor:pointer;
+  display:flex;align-items:center;gap:12px;
+  text-align:left;font-family:'DM Sans',sans-serif;
+  color:#1a1814;width:100%;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+.opt:hover:not(:disabled){
+  border-color:#5c6bc0;background:#f5f4fe;
+  transform:translateX(3px);
+}
+.opt:disabled{cursor:default}
+.opt-letter{
+  width:28px;height:28px;border-radius:7px;
+  background:#fff;border:1px solid #e0dbd4;
+  font-family:'DM Mono',monospace;font-size:11px;font-weight:500;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;color:#a09a90;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.opt.correct{border-color:#2e7d32 !important;background:#f1faf2 !important}
+.opt.correct .opt-letter{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.opt.wrong{border-color:#c62828 !important;background:#fff5f5 !important}
+.opt.wrong .opt-letter{background:#c62828;border-color:#c62828;color:#fff}
+
+/* Feedback */
+.q-feedback{
+  margin-top:18px;border-radius:10px;padding:14px 16px;
+  font-size:13.5px;line-height:1.7;display:none;
+}
+.q-feedback.show{display:block;animation:fadeUp .3s ease}
+.q-feedback.ok{background:#f1faf2;border:1px solid #a5d6a7;color:#1b5e20}
+.q-feedback.ko{background:#fff5f5;border:1px solid #ef9a9a;color:#b71c1c}
+.q-feedback code{
+  font-family:'DM Mono',monospace;font-size:12px;
+  background:rgba(0,0,0,0.06);padding:1px 5px;border-radius:3px;
+}
+
+/* Nav */
+.q-nav{display:flex;justify-content:flex-end;margin-top:22px}
+.btn-next{
+  background:#1a1814;color:#faf8f5;
+  border:none;border-radius:10px;padding:11px 24px;
+  font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;
+  cursor:pointer;display:none;
+  transition:background .15s,transform .1s;
+  letter-spacing:.01em;
+}
+.btn-next:hover{background:#2e2a24;transform:translateY(-1px)}
+.btn-next.show{display:block}
+
+/* ════════════════
+   SCREEN 3 — RÉSULTATS
+════════════════ */
+#screen-results{
+  max-width:640px;margin:0 auto;
+  padding:0 24px 80px;
+  animation:fadeUp .5s ease both;
+}
+
+.res-top{text-align:center;margin-bottom:40px}
+.res-student{
+  font-family:'DM Mono',monospace;
+  font-size:12px;color:#a09a90;letter-spacing:.06em;
+  margin-bottom:8px;
+}
+.res-h2{
+  font-family:'Playfair Display',serif;
+  font-size:36px;font-weight:700;
+  margin-bottom:4px;color:#1a1814;
+}
+.res-lycee{font-size:13px;color:#a09a90}
+
+/* Ring */
+.ring-wrap{display:flex;justify-content:center;margin-bottom:32px}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#e8e4de;stroke-width:8}
+.ring-fg{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)}
+.ring-center{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.ring-num{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;color:#1a1814}
+.ring-denom{font-family:'DM Mono',monospace;font-size:12px;color:#a09a90}
+
+/* Badge */
+.note-center{text-align:center;margin-bottom:28px}
+.note-badge{
+  display:inline-block;padding:6px 20px;
+  border-radius:20px;font-size:13px;font-weight:500;
+  font-family:'DM Mono',monospace;letter-spacing:.05em;
+  margin-bottom:8px;
+}
+.note-msg{font-size:14px;color:#7a7468}
+
+/* Stats */
+.stats-row{
+  display:flex;gap:12px;justify-content:center;
+  flex-wrap:wrap;margin-bottom:36px;
+}
+.stat{
+  background:#fff;border:1px solid #e8e4de;
+  border-radius:12px;padding:16px 24px;text-align:center;
+  min-width:110px;
+  box-shadow:0 1px 8px rgba(0,0,0,0.03);
+}
+.stat .n{
+  font-family:'Playfair Display',serif;
+  font-size:30px;font-weight:700;margin-bottom:2px;
+}
+.stat .l{
+  font-family:'DM Mono',monospace;font-size:10px;
+  text-transform:uppercase;letter-spacing:.1em;color:#a09a90;
+}
+
+/* Corrections */
+.corr-title{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:700;
+  margin-bottom:20px;color:#1a1814;
+  display:flex;align-items:center;gap:12px;
+}
+.corr-title::after{content:'';flex:1;height:1px;background:#e8e4de}
+
+.corr-card{
+  background:#fff;border:1px solid;
+  border-radius:14px;padding:24px;margin-bottom:12px;
+  animation:fadeUp .4s ease both;
+}
+.corr-card.ko-card{border-color:#efcfcf}
+.corr-card.ok-card{border-color:#e8e4de;opacity:.65}
+
+.corr-meta{
+  display:flex;align-items:center;gap:8px;
+  font-family:'DM Mono',monospace;font-size:11px;
+  color:#a09a90;margin-bottom:10px;
+}
+.corr-badge{
+  display:inline-block;padding:2px 10px;
+  border-radius:20px;font-size:10px;font-weight:500;
+  font-family:'DM Mono',monospace;letter-spacing:.04em;
+}
+.corr-badge.ok{background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9}
+.corr-badge.ko{background:#ffebee;color:#c62828;border:1px solid #ffcdd2}
+
+.corr-q{font-size:15px;font-weight:500;margin-bottom:10px;line-height:1.45;color:#1a1814}
+.corr-ans{font-size:13px;color:#a09a90;line-height:1.7;margin-bottom:10px}
+.corr-ans .ok{color:#2e7d32;font-weight:500}
+.corr-ans .ko{color:#c62828;font-weight:500}
+.corr-expl{
+  background:#faf8f5;border-radius:8px;
+  padding:12px 14px;font-size:13px;
+  line-height:1.65;color:#6b6560;
+}
+.corr-expl strong{color:#1a1814;font-weight:500}
+.corr-expl code{
+  font-family:'DM Mono',monospace;font-size:12px;
+  background:#ede9e3;padding:1px 5px;border-radius:3px;color:#333;
+}
+
+.btn-retry{
+  display:block;width:100%;margin-top:28px;
+  background:#fff;border:1.5px solid #e0dbd4;
+  color:#1a1814;border-radius:10px;padding:13px;
+  font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;
+  cursor:pointer;letter-spacing:.01em;
+  transition:border-color .15s,background .15s;
+}
+.btn-retry:hover{border-color:#5c6bc0;background:#f5f4fe}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#faf8f5}
+::-webkit-scrollbar-thumb{background:#e0dbd4;border-radius:3px}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <p class="header-eyebrow">Lycée — Formation Web</p>
+  <h1 class="header-title">CSS <em>position</em></h1>
+  <p class="header-sub">Évaluation — static · relative · absolute · fixed · sticky</p>
+</header>
+
+<!-- ══ SCREEN 1 : ACCUEIL ══ -->
+<div id="screen-welcome" class="screen active">
+  <div class="form-card">
+    <p class="form-card-title">Identification</p>
+    <p class="form-card-sub">Remplis les champs ci-dessous avant de commencer le QCM.</p>
+    <div class="field">
+      <label>Prénom</label>
+      <input type="text" id="inp-prenom" placeholder="ex : Ahmed" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Nom</label>
+      <input type="text" id="inp-nom" placeholder="ex : Ben Ali" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Lycée</label>
+      <input type="text" id="inp-lycee" placeholder="ex : Lycée Mahmoud El Messadi" autocomplete="off">
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Commencer le QCM →</button>
+    <p class="form-error" id="form-error">⚠ Merci de remplir tous les champs.</p>
+  </div>
+</div>
+
+<!-- ══ SCREEN 2 : QCM ══ -->
+<div id="screen-quiz" class="screen">
+  <div class="progress-wrap">
+    <span id="progress-label">Question 1 / 10</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <span id="score-live">Score : 0</span>
+  </div>
+  <div id="q-container"></div>
+</div>
+
+<!-- ══ SCREEN 3 : RÉSULTATS ══ -->
+<div id="screen-results" class="screen">
+  <div class="res-top">
+    <p class="res-student" id="res-name"></p>
+    <h2 class="res-h2" id="res-title"></h2>
+    <p class="res-lycee" id="res-lycee"></p>
+  </div>
+
+  <div class="ring-wrap">
+    <div class="ring">
+      <svg viewBox="0 0 150 150" width="150" height="150">
+        <circle class="ring-bg" cx="75" cy="75" r="65"/>
+        <circle class="ring-fg" id="ring-fg" cx="75" cy="75" r="65"
+          stroke-dasharray="408.41" stroke-dashoffset="408.41"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-num" id="ring-num">0</div>
+        <div class="ring-denom">/10</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-center">
+    <div class="note-badge" id="note-badge"></div>
+    <p class="note-msg" id="note-msg"></p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="n" id="stat-ok" style="color:#2e7d32">0</div><div class="l">Correctes</div></div>
+    <div class="stat"><div class="n" id="stat-ko" style="color:#c62828">0</div><div class="l">Incorrectes</div></div>
+    <div class="stat"><div class="n" id="stat-pct" style="color:#5c6bc0">0%</div><div class="l">Score</div></div>
+  </div>
+
+  <div id="corrections-wrap"></div>
+  <button class="btn-retry" onclick="retry()">↺ Recommencer</button>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q:"Quelle est la valeur par défaut de la propriété <code>position</code> en CSS ?",
+    tag:"Valeur par défaut",
+    opts:["relative","static","absolute","fixed"],
+    correct:1,
+    expl:"Tous les éléments HTML ont <code>position: static</code> par défaut. Avec cette valeur, les propriétés <code>top</code>, <code>left</code>, <code>right</code>, <code>bottom</code> et <code>z-index</code> sont <strong>ignorées</strong>."
+  },
+  {
+    q:"Avec <code>position: relative</code>, par rapport à quoi l'élément est-il décalé ?",
+    tag:"relative",
+    opts:["Par rapport au viewport","Par rapport à son parent direct","Par rapport à sa position d'origine dans le flux","Par rapport au coin supérieur gauche de la page"],
+    correct:2,
+    expl:"Avec <code>position: relative</code>, l'élément est décalé par rapport à <strong>sa propre position normale</strong> dans le flux. Son espace d'origine est conservé — les autres éléments ne comblent pas le vide."
+  },
+  {
+    q:"Que se passe-t-il quand on applique <code>position: absolute</code> à un élément ?",
+    tag:"absolute",
+    opts:["Il reste dans le flux mais est décalé","Il est retiré du flux — il ne prend plus de place","Il est fixé à la fenêtre du navigateur","Il occupe toujours 100% de la largeur"],
+    correct:1,
+    expl:"<code>position: absolute</code> <strong>retire l'élément du flux</strong>. Les autres éléments agissent comme s'il n'existait pas. Il se positionne par rapport à son ancêtre positionné le plus proche (non-static)."
+  },
+  {
+    q:"Si un élément <code>absolute</code> n'a aucun ancêtre positionné, par rapport à quoi se place-t-il ?",
+    tag:"absolute",
+    opts:["Par rapport à son parent direct","Par rapport au centre de la page","Par rapport à l'élément &lt;html&gt; (la page entière)","Par rapport au dernier élément block"],
+    correct:2,
+    expl:"Sans ancêtre positionné, un élément <code>absolute</code> remonte jusqu'à l'élément <code>&lt;html&gt;</code>. C'est pourquoi on ajoute toujours <code>position: relative</code> au parent pour créer une ancre."
+  },
+  {
+    q:"Quelle est la différence fondamentale entre <code>fixed</code> et <code>sticky</code> ?",
+    tag:"fixed vs sticky",
+    opts:["fixed suit le scroll, sticky reste immobile","fixed est par rapport au parent, sticky par rapport au viewport","fixed reste toujours dans la fenêtre, sticky est limité à son parent conteneur","Il n'y a aucune différence"],
+    correct:2,
+    expl:"<code>position: fixed</code> est ancré au <strong>viewport</strong> et reste toujours visible. <code>position: sticky</code> se colle au seuil défini, mais reste <strong>prisonnier de son parent</strong> — quand le parent quitte le viewport, l'élément part avec lui."
+  },
+  {
+    q:"Quel CSS est obligatoire pour qu'un <code>sticky</code> fonctionne ?",
+    tag:"sticky",
+    code:`.header {\n  position: sticky;\n  /* ??? — sans ça, rien ne colle */\n}`,
+    opts:["Ajouter <code>display: block</code>","Définir <code>top</code>, <code>bottom</code>, <code>left</code> ou <code>right</code>","Ajouter <code>z-index: auto</code>","Le parent doit avoir <code>overflow: hidden</code>"],
+    correct:1,
+    expl:"Sans seuil (<code>top: 0</code>, etc.), <code>position: sticky</code> ne colle jamais. Ce seuil indique le point du viewport où l'élément se fige. <strong>Attention</strong> : un <code>overflow: hidden</code> sur un ancêtre casse le sticky !"
+  },
+  {
+    q:"Un parent <code>relative</code> contient un enfant avec <code>position: absolute; top: 0; right: 0</code>. Où se place l'enfant ?",
+    tag:"absolute + relative",
+    code:`.parent  { position: relative; width: 300px; height: 200px; }\n.enfant  { position: absolute; top: 0; right: 0; }`,
+    opts:["En haut à droite de la page","En haut à droite du parent .parent","Dans le flux normal du parent","L'enfant disparaît car il sort du parent"],
+    correct:1,
+    expl:"L'enfant <code>absolute</code> se positionne par rapport à son ancêtre positionné le plus proche. Ici c'est <code>.parent</code> (grâce à <code>position: relative</code>). Il se place donc en <strong>haut à droite du parent</strong>."
+  },
+  {
+    q:"Quelle valeur utilise-t-on pour une <strong>navbar qui reste visible pendant le scroll</strong> ?",
+    tag:"fixed",
+    opts:["static","relative","absolute","fixed"],
+    correct:3,
+    expl:"<code>position: fixed</code> attache l'élément au viewport. Il reste visible quel que soit le scroll. Penser à ajouter <code>padding-top</code> au <code>body</code> pour compenser la hauteur de la navbar !"
+  },
+  {
+    q:"Laquelle de ces affirmations sur <code>position: relative</code> est vraie ?",
+    tag:"relative",
+    opts:["L'élément est retiré du flux, son espace disparaît","L'espace original de l'élément est conservé dans le flux","Les propriétés top/left n'ont aucun effet","L'élément se positionne par rapport au viewport"],
+    correct:1,
+    expl:"Avec <code>position: relative</code>, l'espace est <strong>toujours réservé</strong> dans le flux. Même décalé visuellement, l'élément laisse un espace vide à sa place d'origine — contrairement à <code>absolute</code> et <code>fixed</code>."
+  },
+  {
+    q:"Dans quel cas <code>position: sticky</code> cesse-t-il de fonctionner ?",
+    tag:"sticky — piège",
+    opts:["Quand on définit une valeur <code>top</code>","Quand un ancêtre a <code>overflow: hidden</code> ou <code>overflow: auto</code>","Quand l'élément a un <code>z-index</code> élevé","Quand l'élément est dans un <code>div</code>"],
+    correct:1,
+    expl:"C'est un piège classique ! Si un ancêtre a <code>overflow: hidden</code>, <code>auto</code> ou <code>scroll</code>, cela crée un nouveau contexte de scroll qui <strong>empêche le sticky de fonctionner</strong>. Retirer ce overflow résout le problème."
+  }
+];
+
+let student={}, current=0, answers=[], answered=false, scoreCount=0;
+
+function startQuiz(){
+  const p=document.getElementById('inp-prenom').value.trim();
+  const n=document.getElementById('inp-nom').value.trim();
+  const l=document.getElementById('inp-lycee').value.trim();
+  if(!p||!n||!l){document.getElementById('form-error').style.display='block';return;}
+  document.getElementById('form-error').style.display='none';
+  student={prenom:p,nom:n,lycee:l};
+  current=0;answers=[];answered=false;scoreCount=0;
+  showScreen('quiz');
+  renderQ();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderQ(){
+  const q=QUESTIONS[current];
+  answered=false;
+  const pct=current/QUESTIONS.length*100;
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-label').textContent='Question '+(current+1)+' / '+QUESTIONS.length;
+  document.getElementById('score-live').textContent='Score : '+scoreCount;
+  const letters=['A','B','C','D'];
+  const optsHTML=q.opts.map((o,i)=>
+    `<button class="opt" id="opt-${i}" onclick="pick(${i})">
+      <span class="opt-letter">${letters[i]}</span><span>${o}</span>
+    </button>`).join('');
+  const codeHTML=q.code?`<div class="q-code">${q.code}</div>`:'';
+  document.getElementById('q-container').innerHTML=`
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-num">Q${current+1} / ${QUESTIONS.length}</span>
+        <span class="q-tag">${q.tag}</span>
+      </div>
+      <p class="q-text">${q.q}</p>
+      ${codeHTML}
+      <div class="options">${optsHTML}</div>
+      <div class="q-feedback" id="q-fb"></div>
+      <div class="q-nav">
+        <button class="btn-next" id="btn-next" onclick="nextQ()">
+          ${current===QUESTIONS.length-1?'Voir mes résultats →':'Question suivante →'}
+        </button>
+      </div>
+    </div>`;
+}
+
+function pick(idx){
+  if(answered)return;
+  answered=true;
+  const q=QUESTIONS[current];
+  const ok=idx===q.correct;
+  if(ok)scoreCount++;
+  answers.push({qi:current,chosen:idx,correct:q.correct,ok});
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.correct)b.classList.add('correct');
+    if(i===idx&&!ok)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('q-fb');
+  fb.className='q-feedback show '+(ok?'ok':'ko');
+  fb.innerHTML=ok?`✓ Bonne réponse ! ${q.expl}`:`✗ Mauvaise réponse. ${q.expl}`;
+  document.getElementById('btn-next').classList.add('show');
+}
+
+function nextQ(){
+  current++;
+  if(current>=QUESTIONS.length)showResults();
+  else{renderQ();window.scrollTo({top:0,behavior:'smooth'});}
+}
+
+function showResults(){
+  showScreen('results');
+  const score=answers.filter(a=>a.ok).length;
+  const total=QUESTIONS.length;
+  const pct=Math.round(score/total*100);
+  document.getElementById('res-name').textContent=student.prenom+' '+student.nom.toUpperCase();
+  document.getElementById('res-lycee').textContent=student.lycee+' · Enseignant : Wajih Baghdadi';
+  let title,badge,badgeStyle,msg;
+  if(score===total){title='Parfait !';badge='Excellent — 20/20';badgeStyle='background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9';msg='Maîtrise totale des positions CSS !';}
+  else if(score>=8){title='Très bien !';badge='Très bien';badgeStyle='background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9';msg='Tu maîtrises très bien les positions CSS.';}
+  else if(score>=6){title='Bien joué';badge='Bien';badgeStyle='background:#fff8e1;color:#e65100;border:1px solid #ffe082';msg='Bonne base, quelques points à revoir.';}
+  else if(score>=4){title='Peut mieux faire';badge='Passable';badgeStyle='background:#fff8e1;color:#e65100;border:1px solid #ffe082';msg='Relis le cours sur les positions CSS.';}
+  else{title='À retravailler';badge='Insuffisant';badgeStyle='background:#ffebee;color:#c62828;border:1px solid #ffcdd2';msg='Les fondamentaux de position sont à revoir.';}
+  document.getElementById('res-title').textContent=title;
+  const nb=document.getElementById('note-badge');
+  nb.textContent=badge;nb.style.cssText=badgeStyle;
+  document.getElementById('note-msg').textContent=msg;
+  document.getElementById('ring-num').textContent=score;
+  document.getElementById('stat-ok').textContent=score;
+  document.getElementById('stat-ko').textContent=total-score;
+  document.getElementById('stat-pct').textContent=pct+'%';
+  const rf=document.getElementById('ring-fg');
+  const col=score>=8?'#2e7d32':score>=5?'#e65100':'#c62828';
+  rf.style.stroke=col;
+  const circ=2*Math.PI*65;
+  setTimeout(()=>{rf.style.strokeDashoffset=circ-(circ*score/total);},200);
+  const letters=['A','B','C','D'];
+  const sorted=[...answers].sort((a,b)=>a.ok-b.ok);
+  let html='';
+  const wrongs=answers.filter(a=>!a.ok).length;
+  if(wrongs>0)html+=`<div class="corr-title">Corrections détaillées</div>`;
+  sorted.forEach((a,i)=>{
+    const q=QUESTIONS[a.qi];
+    const delay=(i*0.06)+'s';
+    if(a.ok){
+      html+=`<div class="corr-card ok-card" style="animation-delay:${delay}">
+        <div class="corr-meta"><span class="corr-badge ok">✓ Correcte</span> Question ${a.qi+1}</div>
+        <p class="corr-q">${q.q}</p>
+        <p class="corr-ans">Ta réponse : <span class="ok">${letters[a.chosen]} — ${q.opts[a.chosen]}</span></p>
+      </div>`;
+    } else {
+      html+=`<div class="corr-card ko-card" style="animation-delay:${delay}">
+        <div class="corr-meta"><span class="corr-badge ko">✗ Incorrecte</span> Question ${a.qi+1}</div>
+        <p class="corr-q">${q.q}</p>
+        <div class="corr-ans">
+          Ta réponse : <span class="ko">${letters[a.chosen]} — ${q.opts[a.chosen]}</span><br>
+          Bonne réponse : <span class="ok">${letters[a.correct]} — ${q.opts[a.correct]}</span>
+        </div>
+        <div class="corr-expl">${q.expl}</div>
+      </div>`;
+    }
+  });
+  document.getElementById('corrections-wrap').innerHTML=html;
+}
+
+function retry(){
+  current=0;answers=[];answered=false;scoreCount=0;
+  ['inp-prenom','inp-nom','inp-lycee'].forEach(id=>document.getElementById(id).value='');
+  showScreen('welcome');
+}
+</script>
+</body>
+</html>
